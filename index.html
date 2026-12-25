@@ -1,0 +1,215 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>塔机基础验算 · QTZ6013</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f5;color:#183345;font:15px/1.6 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}header{background:#102e40;color:white}header>div,main{max-width:1460px;margin:auto;padding:20px 3%}header>div,.row,nav,.unit,.top{display:flex;align-items:center;gap:10px}.row,header>div,.top{justify-content:space-between;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:22px;letter-spacing:1px}h2{font-size:18px}h3{font-size:15px;margin:18px 0 10px}small,.muted{font-size:13px;color:#567080}header small{color:#a9c7d4}button,input{font:inherit;color:inherit}button{border:1px solid #c9d8de;background:white;cursor:pointer;border-radius:8px;padding:8px 14px;font-weight:600}button:hover{filter:brightness(.93)}header button{background:#204558;border-color:#436576}button.go{background:#007b71;color:white;border:0;padding:12px 22px}header .go{background:#80e1cb;color:#103744;padding:9px 16px}main{display:grid;grid-template-columns:minmax(365px, .85fr) minmax(0,1.6fr);gap:22px;align-items:start}.panel{background:white;border:1px solid #d9e4e9;border-radius:15px;padding:22px;box-shadow:0 4px 14px #28445c05;margin-bottom:16px}nav{flex-wrap:wrap}input{width:100%;min-width:0;border:1px solid #ccdae0;padding:9px 10px;border-radius:7px;background:#fafcfd;outline-color:#00968b;font-weight:600}input:invalid{border-color:#cd694a}.unit{position:relative;margin-top:4px}.unit span{position:absolute;right:10px;font-size:12px;color:#547284;pointer-events:none}.unit input{padding-right:54px}label{font-size:14px;display:block}.grid,.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.loads{display:grid;grid-template-columns:60px 1fr 1fr;align-items:center;gap:8px}.loads .unit{margin:0}details{border-top:1px solid #e1e9ed;margin-top:18px;padding-top:14px}summary{cursor:pointer;font-weight:bold}summary+div{margin-top:14px}.actions{position:sticky;bottom:0;background:white;padding:13px 0 0;display:flex;gap:10px}.actions .go{flex:1}.metrics{grid-template-columns:repeat(3,1fr);margin-top:17px}.metric{padding:14px;border-radius:10px;background:#f1f6f9}.metric:first-child{background:#e4f6f1;color:#006b60}.big{font:600 clamp(22px,2vw,32px)/1.5 Arial;display:block}.notice{background:#fff6df;color:#85520f;padding:11px 14px;border-radius:8px;font-size:14px;margin-top:12px}.ok,.bad,.warn{display:inline-block;padding:2px 9px;font-size:13px;border-radius:5px;font-weight:bold}.ok{background:#e1f5ed;color:#00735a}.bad{background:#ffe6df;color:#a5351b}.warn{background:#fff0cb;color:#8b5300}table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;white-space:nowrap}th,td{padding:10px 7px;border-bottom:1px solid #e5edf0}th{font-weight:500;color:#547080;background:#f5f8fa}td:first-child,th:first-child{text-align:left}.scroll{overflow:auto;margin:10px 0}canvas{width:100%;height:190px;display:block}article p{margin:7px 0;overflow-wrap:anywhere}.legend{font-size:13px;display:flex;gap:15px}.legend b{color:#007d74}.legend b+b{color:#426dcc}.logo{width:39px;height:39px;border:2px solid #80e1cb;display:grid;place-items:center;color:#80e1cb;font:bold 20px Arial;border-radius:8px}#status{margin:8px 0;color:#925113}#printdata{display:none}button:disabled{opacity:.45;cursor:default}
+@media(max-width:940px){main{grid-template-columns:1fr}.panel{padding:16px}main{gap:0}header nav{margin-top:5px}.actions{padding:10px 0}.metrics{gap:6px}.metric{padding:10px}.big{font-size:21px}.unit input{padding-right:44px}.unit span{right:6px}button{padding:8px 10px}}
+@media(max-width:480px){.metrics{grid-template-columns:1fr 1fr}.metric:first-child{grid-column:span 2}.loads{grid-template-columns:44px 1fr 1fr}.grid{gap:9px}.panel{padding:13px}h1{font-size:19px}}
+@media print{body{background:white;color:black}header{background:white;color:black}header small{color:#333}main{display:block;padding:0}nav,aside,button,.logo,#status{display:none!important}#printdata{display:block}.panel{border:0;padding:0;box-shadow:none}table,.notice,.metrics,canvas,h2,h3,article p{break-inside:avoid}.scroll{overflow:visible}h2,h3{break-after:avoid}*{print-color-adjust:exact}td,th{padding:5px}details{display:block}}
+main>*{min-width:0}#title{overflow-wrap:anywhere}#chart{touch-action:pan-y pinch-zoom;cursor:crosshair;outline-offset:3px}
+.probe{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#f2f7fa;padding:10px 14px;border-radius:9px;margin:12px 0 4px;font-size:14px}
+.probe b{font:600 18px Arial}.probe span:nth-child(2){color:#006c62}.probe span:last-child{color:#335bb3}.probe small{font-size:12px;color:inherit}
+#copy{background:#007b71;color:white;border:0;min-height:44px}#feedback{font-size:14px;color:#00675e}#manual{border:none;border-radius:14px;width:min(92%,580px);color:inherit}#manual textarea{width:100%;height:44vh;font-size:16px;margin:12px 0}#manual::backdrop{background:#1238}
+#jump{display:none}
+@media screen and (max-width:940px){main{grid-template-columns:minmax(0,1fr);padding:12px}input{font-size:16px;min-height:44px}button,summary{min-height:44px}summary{line-height:44px}.actions{padding:8px 0;z-index:3;box-shadow:0 -8px 14px #ffffffcc}header>div{padding:14px}header nav{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:6px}header nav button,header nav .go{font-size:14px;padding:8px 3px}#jump{display:block;color:#007268}section{scroll-margin-top:10px}details{padding-top:5px;margin-top:12px}.loads,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.loads{grid-template-columns:40px repeat(2,minmax(0,1fr))}.unit span{font-size:11px}.unit input{padding-left:7px}.panel{padding:14px}.legend{gap:9px}}
+@media screen and (max-width:600px){.probe{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:9px}.probe span:first-child{grid-column:1/-1;font-size:13px}.probe span{font-size:13px}.probe b{font-size:16px}.probe small{display:none}.legend{font-size:12px}h2{font-size:17px}.scroll table{font-size:13px}th,td{padding:9px 4px}#result .scroll thead{display:none}#result .scroll table,#result .scroll tbody{display:block}#result .scroll tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#f5f8fa;margin:8px 0;padding:8px;border-radius:9px;gap:4px}#result .scroll td{border:0;white-space:normal;text-align:left;padding:4px;overflow-wrap:anywhere;font-size:15px}#result .scroll td:first-child{font-weight:bold;grid-column:1/-1;border-bottom:1px solid #dce6ec}#result .scroll td:not(:first-child):before{content:attr(data-label);display:block;font-size:12px;color:#526b7a}#result .scroll td:last-child:nth-child(even){grid-column:1/-1}#result .scroll td:last-child:nth-child(4){grid-column:2;grid-row:1;text-align:right;border-bottom:1px solid #dce6ec}#result .scroll tr:has(td:nth-child(4):last-child) td:first-child{grid-column:1;grid-row:1}#result .scroll td:last-child:nth-child(4):has(.ok,.bad):before{display:none}.actions{gap:5px}.actions button{padding:10px 7px;font-size:14px}.unit input{padding-right:38px}.unit span{right:5px}}
+@media print{.probe,.hint,#manual,#feedback{display:none!important}}
+</style>
+<header><div><div class="row"><div class="logo">TJ</div><div><h1>塔机基础验算</h1><small>QTZ6013　/　预制装配式基础</small></div></div><nav><button id="open">导入参数</button><input id="file" type="file" accept=".txt" hidden><button id="save">保存参数</button><button class="go" id="print">打印 / PDF</button></nav></div></header>
+<main><aside class="panel"><div class="row"><h2>计算参数</h2><button id="reset">恢复示例</button></div><p id="status" role="status"></p>
+<form id="form"><label>工程名称<input id="project" placeholder="填写后显示在计算书中" maxlength="70"></label><h3>地基与基础</h3><div class="grid" id="base"></div><h3>荷载工况</h3><div class="loads" id="loads"><span></span><b>工作</b><b>暴风雨</b></div>
+<details open><summary>基础尺寸</summary><div class="grid" id="dims"></div></details>
+<details open><summary>拼接面与预应力</summary><div class="grid" id="joints"></div></details>
+<details><summary>材料与抗剪件</summary><div class="grid" id="material"></div></details>
+<div class="actions"><button type="button" id="clear">清空结果</button><button type="button" id="jump">看结果</button><button class="go">计算全部项目</button></div></form></aside>
+<section><div id="printdata"></div><div id="result" aria-live="polite"></div></section></main><dialog id="manual"><b>浏览器未允许自动复制，请长按或全选下方文字复制</b><textarea readonly aria-label="计算书文字"></textarea><button onclick="this.parentNode.close()">关闭</button></dialog>
+<script>
+const $=id=>document.getElementById(id),sample=["120", "900", "660", "25", "1200", "600", "90", "1400", "104.526", "5.333", "113.623", "-7.990", "7.2", "2.6", "1.2", "0.75", "1.60", "0.5", "5.8", "0.8", "1.9", "3.05", "1.5", "6", "19.1", "140", "800"];
+const names="- 地基承载力 基础总重量 工作轴力 工作剪力 工作弯矩 暴风雨轴力 暴风雨剪力 暴风雨弯矩 - - - - 对角线L₁ 构件底宽b₀ 构件高度h₀ 构件梁宽b₁ 标准节宽b₂ 预应力度 基础宽度B 距离S₁ 距离S₂ 距离S₃ 荷载分量系数 抗剪件数量 混凝土强度fc 抗剪键强度fv 抗剪键面积".split(' ');
+const units='- kPa kN kN kN kN·m kN kN kN·m - - - - m m m m m - m m m m - 个 MPa MPa mm²'.split(' ').map(x=>x=='-'?'':x);
+const ids=names.map((n,i)=>i).filter(i=>names[i]!='-');
+function field(i,short=false){return '<label>'+(short?'':names[i])+'<div class="unit"><input aria-label="'+names[i]+'" id="v'+i+'" required type="number" step="'+(i===24?'1':'any')+'"><span>'+units[i]+'</span></div></label>'}
+for(let [k,list] of Object.entries({base:[1,2],dims:[13,19,14,15,16,17],joints:[20,21,22,18],material:[23,24,25,26,27]}))$(k).innerHTML=list.map(i=>field(i)).join('');
+$('loads').insertAdjacentHTML('beforeend',['轴力','剪力','弯矩'].map((n,i)=>'<span>'+n+'</span>'+field(i+3,true)+field(i+6,true)).join(''));
+const max=Math.max,min=Math.min,abs=Math.abs,R=x=>Number(x.toFixed(2)),F=(x,n=2)=>x.toFixed(n);
+function solve(v){
+let [,fa,g,f,t,m,u,w,z,,,,,l,b,h,d,c,y,B,s1,s2,s3,k,n,fc,fv,area]=v;
+for(let i of ids)if(!Number.isFinite(v[i])||(![3,4,5,6,7,8].includes(i)&&v[i]<=0))throw Error(names[i]+' 必须填写有效数值，尺寸和材料参数须为正数。');
+if(!Number.isInteger(n)||min(f+g,u+g)<=0||y>1)throw Error('请核对抗剪件整数数量、竖向合力及预应力度。');
+let out=compute(v);
+function verify(x){if(Array.isArray(x))x.forEach(verify);else if(typeof x==='number'&&!Number.isFinite(x))throw Error('计算出现无效数值，请检查分母及输入。')}
+Object.values(out).forEach(verify);
+return {...out,ps:[out.Pkmax,out.Pkmin,out.Pkmax1,out.Pkmin1],E:out.e1,D:out.e,e:out.最大偏心距,zero:out.最小压力<0,low:out.最小压力,peak:out.Pkmaxreal,rows:out.截面表,bolt:out.bolt_force,md:out.MD,mo:out.M_overturn,ratio:out.MD_to_M,alt:out.对比比值,l:out.L1}}
+function compute(v){
+const len=a=>a.length,ceil=Math.ceil,ValueError=Error,round=(x,d=0)=>{let p=10**d,t=x*p;if(Number.isSafeInteger(t*2)&&!Number.isInteger(t)&&Number.isInteger(x*2*p)&&Number.isInteger(x*2**(d+1)))return (Math.round(t/2)*2)/p;return +x.toFixed(d)};
+let A,Ap,Aso,B,Fc,Fg,Fk,Fk1,Fvk,Fvk1,H,L1,M1,M2,M4,MD,MD_to_M,M_overturn,Mi,Mk,Mk1,Mmax,M设计,P,Pix,Pkmax,Pkmax1,Pkmaxreal,Pkmin,Pkmin1,Pxm,Pz,P底,Q,S1,S2,S3,S4,Si,V1,V2,V4,VC,VQ,Vcr,Vix,Vqr,Wmin,a,az,b0,b1,b2,bolt_force,e,e1,fa,fc,fei,fv1,hh0,mm,mm1,mmax,n2,sigmacon,sigmape,yyld,偏心限值,力臂,单根面积,压力说明,压力限值,原版根数,右剪力,向上取整,对比力矩,对比比值,对比系数,左剪力,截面表,截面说明,扩散压力,承载力系数,提示,方法,最大偏心距,最小压力,有效高度,稳定说明,稳定限值,配筋说明,配置根数,配置面积,验算;
+A=28.4;
+Wmin=24.8;
+H=1.2;
+力臂=2.9;
+承载力系数=1.2;
+稳定限值=1.2;
+对比系数=1.5;
+单根面积=139;
+配置根数=14;
+fa=v[1];
+Fg=v[2];
+[Fk,Fvk,Mk]=[v[3],v[4],v[5]];
+[Fk1,Fvk1,Mk1]=[v[6],v[7],v[8]];
+[L1,b0,hh0]=[v[13],v[14],v[15]];
+[b1,b2]=[v[16],v[17]];
+[yyld,B]=[v[18],v[19]];
+[S1,S2,S3]=[v[20],v[21],v[22]];
+[fei,n2]=[v[23],v[24]];
+[fc,fv1,Aso]=[v[25],v[26],v[27]];
+mm=(Mk+(Fvk*H));
+mm1=(Mk1+(Fvk1*H));
+mmax=max(mm,mm1);
+P=((Fk+Fg)/A);
+Q=((Fk1+Fg)/A);
+Pkmax=(P+(mm/Wmin));
+Pkmin=(P-(mm/Wmin));
+Pkmax1=(Q+(mm1/Wmin));
+Pkmin1=(Q-(mm1/Wmin));
+e1=round((mm/(Fk+Fg)),2);
+e=round((mm1/(Fk1+Fg)),2);
+最大偏心距=max(e,e1);
+最小压力=min(Pkmin,Pkmin1);
+压力限值=(fa*承载力系数);
+偏心限值=(B/4);
+az=((B/2)-最大偏心距);
+if(((min(mm,mm1)<0)||(最大偏心距>=(L1/2)))){throw ValueError("请核对荷载方向、偏心距和对角线长度。");}else{}
+P底=0;
+if((最小压力<0)){if((最大偏心距>(L1/6))){if((Fk<Fk1)){a=((L1/2)-e1);}else{a=((L1/2)-e);}
+Pkmaxreal=((2*(min(Fk,Fk1)+Fg))/((3*a)*b0));
+方法="取较小轴力工况，按 2 × (轴力 + 基础重量) / (3 × a × 底宽) 修正";}else{Pkmaxreal=max((Pkmax-min(Pkmin,0)),(Pkmax1-min(Pkmin1,0)));
+方法="各工况最大应力减去负的最小应力，再取大值";}}else{Pkmaxreal=max(Pkmax,Pkmax1);
+P底=((Pkmax>Pkmax1)?Pkmin:Pkmin1);
+方法="取两种工况中较大的最大压力";}
+扩散压力=((((Pkmaxreal*1.9)*2.6)/2.1)/3.0);
+S4=((L1/2)-(0.707*b2));
+if(((min(S1,S2,S3,S4)<=0)||(max(S1,S2,S3,S4)>L1))){throw ValueError("请核对截面位置及塔身宽度。");}else{}
+if((mm>mm1)){Fc=((0.25*Fk)+(mm/(1.414*b2)));}else{Fc=((0.25*Fk1)+(mm1/(1.414*b2)));}
+截面表=[];
+Pz=(Fg/A);
+for(Si of [S1,S2,S3,S4]){Pix=((((L1-Si)*(Pkmaxreal-P底))/L1)+P底);
+Pxm=((Pkmaxreal+Pix)/2);
+Vix=(((Pxm-Pz)*b0)*Si);
+Mi=((Vix*Si)/2);
+if((len(截面表)===2)){Mi=(Mi-(Fc*((b2*0.707)-((L1/2)-Si))));}else{}
+截面表.push([Si,Pix,Pxm,Vix,Mi]);}
+[V1,V2,V4]=[截面表[0][3],截面表[1][3],截面表[3][3]];
+[M1,M2,M4]=[截面表[0][4],截面表[1][4],截面表[3][4]];
+Mmax=max(M1,M2,M4);
+M设计=(Mmax*fei);
+左剪力=abs(V4);
+右剪力=abs((左剪力-Fc));
+VQ=(max(V1,V2)*fei);
+Vqr=((0.75*(((n2*fv1)*Aso)+(((0.1*100)*1000)*14)))/1000);
+VC=(max(V1,V2,左剪力,右剪力)*fei);
+有效高度=((hh0*1000)-50);
+Vcr=(((0.75*((((0.7*1.71)*b1)*1000)+((360*6)*0.7855)))*有效高度)/1000);
+sigmacon=round((yyld*1860),2);
+sigmape=(sigmacon-200);
+if(((sigmape<=0)||((hh0*1000)<=130))){throw ValueError("有效预应力或配筋计算高度不足。");}else{}
+Ap=round(((M设计*1000000)/(((0.875*0.85)*sigmape)*((hh0*1000)-130))),2);
+if((Ap<0)){throw ValueError("配筋面积出现负值，请检查输入。");}else{}
+原版根数=round((Ap/单根面积));
+向上取整=ceil((Ap/单根面积));
+配置面积=(单根面积*配置根数);
+bolt_force=round(((1.5*mmax)/((2*b2)*4)),2);
+MD=round(((0.9*力臂)*(Fk1+Fg)),2);
+M_overturn=round((mmax+(Fvk1*hh0)),2);
+if((M_overturn<=0)){throw ValueError("倾覆力矩应为正数。");}else{}
+MD_to_M=round((MD/M_overturn),2);
+对比力矩=(对比系数*M_overturn);
+对比比值=(MD/对比力矩);
+提示=("固定参数 A = "+String(A)+" m²、Wmin = "+String(Wmin)+" m³、H = "+String(H)+" m、抗倾覆力臂 "+String(力臂)+" m。修改尺寸不会自动更新这些量。仅供核对，未经工程审定。");
+压力说明=[("端部压力 = (轴力 + 基础重量) / A ± (弯矩 + 剪力 × H) / Wmin。两工况平均压力为 "+String(F(P,3))+" 和 "+String(F(Q,3))+" kPa。"),("偏心距 = 合成弯矩 / 竖向合力。az = B / 2 − 最大偏心距 = "+String(F(az,3))+" m，3az = "+String(F((3*az),3))+" m，0.75B = "+String(F((0.75*B),3))+" m。"),(String(方法)+"，结果为 "+String(F(Pkmaxreal,3))+" kPa。垫层扩散压力为 "+String(F(扩散压力,3))+" kPa。")];
+截面说明=[("S₄ = L₁ / 2 − 0.707 × b₂。支腿集中力 = 控制工况轴力 / 4 + "+String(F(mmax,2))+" / (1.414 × "+String(b2)+")。"),("截面压力 = (L₁ − Sᵢ) × "+String(F((Pkmaxreal-P底),3))+" / L₁ + "+String(F(P底,3))+"。剪力 = (平均压力 − "+String(F(Pz,3))+") × "+String(b0)+" × Sᵢ。"),("弯矩 = 剪力 × Sᵢ / 2，S₃ 另减 Fc × (0.707 × b₂ − L₁ / 2 + S₃)。设计弯矩 = max(M₁, M₂, M₄) × "+String(fei)+" = "+String(F(M设计,2))+" kN·m。"),("抗剪键剪力 = max(V₁, V₂) × "+String(fei)+"。承载力 = 0.75 × ("+String(n2)+" × "+String(fv1)+" × "+String(Aso)+" + 140000) / 1000 = "+String(F(Vqr,2))+" kN。"),("构件剪力 = max(V₁, V₂, "+String(F(左剪力,2))+", "+String(F(右剪力,2))+") × "+String(fei)+"。构件承载力为 "+String(F(Vcr,2))+" kN。沿用原式固定值 1.71，输入 fc 未参与计算。"),("有效预应力 = "+String(yyld)+" × 1860 − 200 = "+String(F(sigmape,2))+" MPa。面积 = 设计弯矩 × 10⁶ / [0.875 × 0.85 × 有效预应力 × ("+String(F((hh0*1000),2))+" − 130)]。螺栓拉力 = 1.5 × "+String(F(mmax,2))+" / (8 × "+String(b2)+")。")];
+稳定说明=("两种口径均按比值大于 "+String(稳定限值)+" 对比，采用哪一种仍需确认。抗倾覆力矩 = 0.9 × "+String(力臂)+" × (暴风雨轴力 + 基础重量)，倾覆力矩 = "+String(F(mmax,2))+" + "+String(Fvk1)+" × "+String(hh0)+" kN·m。");
+配筋说明=("按面积向上取整为 "+String(向上取整)+" 根，原程序取整为 "+String(原版根数)+" 根。配置 "+String(配置根数)+" 根，每根 "+String(单根面积)+" mm²。");
+验算=[["修正最大应力",Pkmaxreal,"≤",压力限值,"kPa",(Pkmaxreal<=压力限值)],["工作轴心压力",P,"\u003c",fa,"kPa",(P<fa)],["最大偏心距",最大偏心距,"\u003c",偏心限值,"m",(最大偏心距<偏心限值)],["抗剪键剪力",VQ,"\u003c",Vqr,"kN",(VQ<Vqr)],["构件剪力",VC,"\u003c",Vcr,"kN",(VC<Vcr)],["钢绞线面积",Ap,"≤",配置面积,"mm²",(Ap<=配置面积)]];
+return {A,Ap,Aso,B,Fc,Fg,Fk,Fk1,Fvk,Fvk1,H,L1,M1,M2,M4,MD,MD_to_M,M_overturn,Mi,Mk,Mk1,Mmax,M设计,P,Pix,Pkmax,Pkmax1,Pkmaxreal,Pkmin,Pkmin1,Pxm,Pz,P底,Q,S1,S2,S3,S4,Si,V1,V2,V4,VC,VQ,Vcr,Vix,Vqr,Wmin,a,az,b0,b1,b2,bolt_force,e,e1,fa,fc,fei,fv1,hh0,mm,mm1,mmax,n2,sigmacon,sigmape,yyld,偏心限值,力臂,单根面积,压力说明,压力限值,原版根数,右剪力,向上取整,对比力矩,对比比值,对比系数,左剪力,截面表,截面说明,扩散压力,承载力系数,提示,方法,最大偏心距,最小压力,有效高度,稳定说明,稳定限值,配筋说明,配置根数,配置面积,验算};
+}
+function esc(t){return String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+const lines=a=>a.map(x=>'<p>'+esc(x)+'</p>').join('');
+const table=(head,rows)=>'<div class="scroll"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((x,i)=>'<td data-label="'+head[i]+'">'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const badge=ok=>'<span class="'+(ok?'ok':'bad')+'">'+(ok?'满足':'不满足')+'</span>';
+let cursor=.5;let current,source='示例 · test2.txt';
+function draw(){let el=$('chart');if(!el||!current)return;let ctx=el.getContext('2d'),width=el.clientWidth,scale=devicePixelRatio||1;el.width=width*scale;el.height=190*scale;ctx.scale(scale,scale);
+let p=current.ps,lo=min(0,...p),hi=max(1,...p),Y=x=>18+135*(hi-x)/(hi-lo),L=51,Rt=width-50;
+ctx.font='12px Arial';ctx.textAlign='right';
+for(let t of [hi,hi*.5,0]){let y=Y(t);ctx.fillStyle='#617888';ctx.fillText(F(t,1),L-9,y+4);ctx.strokeStyle=t?'#dce6ea':'#8599a5';ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(Rt,y);ctx.stroke()}
+for(let i=0;i<2;i++){let color=i?'#426dcc':'#008579',a=Y(p[i*2]),b=Y(p[i*2+1]);ctx.beginPath();ctx.moveTo(L,a);ctx.lineTo(Rt,b);ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.stroke();ctx.lineTo(Rt,Y(0));ctx.lineTo(L,Y(0));ctx.fillStyle=color+'15';ctx.fill();for(let [x,y] of [[L,a],[Rt,b]]){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill()}}
+ctx.fillStyle='#547080';ctx.textAlign='center';ctx.fillText('最大压力端',L,182);ctx.fillText('最小压力端',Rt,182);
+if(printing)return;
+const x=L+cursor*(Rt-L),read=i=>p[i]*(1-cursor)+p[i+1]*cursor;
+ctx.strokeStyle='#506a7e';ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(x,8);ctx.lineTo(x,158);ctx.stroke();ctx.setLineDash([]);
+for(let i of [0,2]){ctx.beginPath();ctx.arc(x,Y(read(i)),i?4:6,0,7);ctx.fillStyle=i?'#426dcc':'#008579';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=1.5;ctx.stroke()}
+$('pos').textContent='距最大压力端 '+F(cursor*100,1)+'%';$('workP').textContent=F(read(0),3);$('rainP').textContent=F(read(2),3);
+el.setAttribute('aria-valuenow',F(cursor*100,1));el.setAttribute('aria-valuetext',$('probe').textContent);
+}
+let printing=false;
+function wire(){
+const el=$('chart');
+function point(ev){let box=el.getBoundingClientRect();cursor=max(0,min(1,(ev.clientX-box.left-51)/(box.width-101)));draw()}
+el.onpointerdown=ev=>{if(ev.pointerType!=='mouse')el.setPointerCapture(ev.pointerId);point(ev)};
+el.onpointermove=ev=>{if(ev.isPrimary)point(ev)};
+el.onkeydown=ev=>{const next={Home:0,End:1,ArrowLeft:cursor-.01,ArrowRight:cursor+.01}[ev.key];if(typeof next==='number'){ev.preventDefault();cursor=max(0,min(1,next));draw()}};
+$('copy').onclick=copyReport;
+}
+function reportText(){
+let out=[document.title];
+for(let root of [$('result'),$('printdata')]){
+for(let el of root.querySelectorAll('h2,h3,.metric,.notice,.warn,p,summary,tr')){
+if(el.matches('.warn')&&el.closest('.notice'))continue;
+if(el.matches('tr'))out.push(Array.from(el.cells,c=>c.textContent.trim()).join('\t'));
+else if(el.matches('.metric'))out.push(Array.from(el.children,c=>c.textContent.trim()).join(' '));
+else out.push((el.matches('h2,h3,summary')?'\n':'')+el.textContent.trim());
+}}
+return out.join('\n')
+}
+async function copyReport(){
+let msg=$('feedback'),data=reportText();
+try{await navigator.clipboard.writeText(data);msg.textContent='已复制完整计算书';return}catch{}
+let el=document.createElement('textarea');el.value=data;el.readOnly=true;el.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.append(el);el.select();el.setSelectionRange(0,data.length);let done=false;try{done=document.execCommand('copy')}catch{}el.remove();
+if(done){msg.textContent='已复制完整计算书';return}
+let dlg=$('manual'),box=dlg.querySelector('textarea');box.value=data;dlg.showModal();box.focus();box.select()
+}
+
+function render(v){
+let {ps,P,E,D,e,zero,low,peak,rows,Fc,Mmax,Ap,bolt,md,mo,ratio,alt,fa,l}=current;
+let metric=(title,val,unit)=>'<div class="metric"><small>'+title+'</small><b class="big">'+val+'</b><small>'+unit+'</small></div>';
+let checks=current.验算.map(([label,val,sign,limit,unit,ok])=>[esc(label),F(val,3),esc(sign)+' '+F(limit,3)+' '+esc(unit),badge(ok)]);
+let title=$('project').value.trim();
+$('result').innerHTML=`<div class="panel"><div class="row"><h2 id="title"></h2><span class="warn">试算 · 待复核</span></div>
+<div class="row" style="margin-top:12px"><button id="copy">复制计算书文字</button><span id="feedback" role="status"></span></div><div class="metrics">${metric('修正最大基底应力',F(peak,3),'kPa')}${metric('最大弯矩',F(Mmax),'kN·m')}${metric('所需预应力筋面积',F(Ap),'mm²')}</div>
+<div class="notice">${esc(current.提示)}</div>
+${!zero?'<div class="notice">原程序无负应力分支读取了不存在的第 5 项。本页暂按 S₁、S₂、S₄ 取最大弯矩，关联结果待确认。</div>':''}
+${low===0||zero&&e===l/6?'<div class="notice">原版未定义此等号边界。本页最小应力为零按全接触处理，偏心距等于 L₁/6 按较小偏心分支处理。</div>':''}
+${e>=current.偏心限值||P>=fa?'<div class="notice">原版第二步在此条件下中止。以下为独立试算，不可据此判定整体合格。</div>':''}
+</div>
+<div class="panel"><div class="row"><h2>基底应力分布</h2><div class="legend"><b>● 工作</b><b>● 暴风雨</b></div></div><p class="muted">修正前线性分布 · kPa　${zero?'出现零应力区':'未出现负应力'}</p><div class="probe" id="probe"><span id="pos"></span><span>工作 <b id="workP"></b> <small>kPa</small></span><span>暴风雨 <b id="rainP"></b> <small>kPa</small></span></div><canvas tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" id="chart"  aria-label="基底位置，左右方向键调整"></canvas><div class="muted hint">移动鼠标或用手指横向滑动读数，位置从最大压力端起算。</div>
+${table(['工况','最大值 kPa','最小值 kPa','偏心距 m'],[['工作',F(ps[0],3),F(ps[1],3),F(E)],['暴风雨',F(ps[2],3),F(ps[3],3),F(D)]])}
+<details><summary>压力及零应力区计算过程</summary><article>${lines(current.压力说明)}</article></details></div>
+<div class="panel"><h2>验算明细</h2>${table(['项目','计算值','限值或配置','对比'],checks)}
+<h3>抗倾覆力矩比</h3>${table(['计算口径','力矩比','阈值对比'],[['原程序实际计算',F(md)+' / '+F(mo)+' = '+F(ratio),badge(ratio>current.稳定限值)],['报告中的 '+current.对比系数+' 倍分母',F(md)+' / '+F(current.对比力矩)+' = '+F(alt,3),badge(alt>current.稳定限值)]])}
+<p class="notice">${esc(current.稳定说明)}</p></div>
+<div class="panel"><h2>拼接面内力</h2>${table(['截面','距离 m','压力 kPa','平均 kPa','剪力 kN','弯矩 kN·m'],rows.map((r,i)=>['S'+(i+1),...r.map((x,j)=>F(x,j?2:4))]))}
+<p>支腿集中力 ${F(Fc)} kN　·　垂直螺栓拉力 ${F(bolt)} kN</p>
+<p>${esc(current.配筋说明)}</p>
+<details><summary>截面、抗剪及配筋计算过程</summary><article>${lines(current.截面说明)}</article></details></div>`;
+$('title').textContent=title||'验算概览';$('printdata').innerHTML='<h2>输入参数</h2>'+table(['参数','数值','参数','数值'],ids.slice(0,12).map((i,j)=>[i,ids[j+12]].flatMap(t=>t?[names[t],v[t]+' '+units[t]]:['',''])));
+cursor=.5;wire();draw()}
+
+function stale(msg='参数已更改，请重新计算。'){current=null;$('printdata').innerHTML='';$('print').disabled=true;$('result').innerHTML='<div class="panel"><h2>验算概览</h2><p id="msg" class="notice"></p></div>';$('msg').textContent=msg;$('status').textContent=msg}
+function values(){return [0,...Array.from({length:27},(_,j)=>$('v'+(j+1))?.valueAsNumber)]}
+function run(){try{let v=values();current=solve(v);render(v);$('print').disabled=false;$('status').textContent=source+' · 已计算';return true}catch(err){stale(err.message);return false}}
+function fill(list,label){for(let i of ids)$('v'+i).value=list[i-1];source=label;run()}
+$('form').oninput=()=>{source='自定义参数';stale()};$('form').oninvalid=e=>{let el=e.target.closest('details');if(el)el.open=true};$('form').addEventListener('invalid',e=>{let d=e.target.closest('details');if(d)d.open=true},true);
+$('form').onsubmit=e=>{e.preventDefault();run();if(innerWidth<940)$('result').scrollIntoView({behavior:'smooth'})};
+$('reset').onclick=()=>{if(confirm('用 test2.txt 示例替换当前参数？')){$('project').value='';fill(sample,'示例 · test2.txt')}};
+$('clear').onclick=()=>stale('结果已清空，参数已保留。');
+$('open').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.target.files[0];if(!f)return;e.target.value='';try{if(f.size>65536)throw Error('文件过大');let arr=(await f.text()).replace(/^\uFEFF/,'').trimEnd().split(/\r?\n/).map(x=>x.trim());if(arr.length!==27||ids.some(i=>!/^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(arr[i-1])))throw Error('请选择原程序的 27 行数字 TXT 文件');fill(arr,f.name)}catch(err){alert(err.message)}};
+$('save').onclick=()=>{if(!run())return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([sample.map((x,j)=>j>=8&&j<=11?F(current.ps[j-8],3):$('v'+(j+1)).value).join('\r\n')],{type:'text/plain'}));a.download=($('project').value.trim()||'塔机基础')+'-参数.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+$('print').onclick=()=>{if(current)window.print()};let closed=[];$('jump').onclick=()=>{if(current||run())$('result').scrollIntoView({behavior:'smooth'})};window.onbeforeprint=()=>{printing=true;closed=[...document.querySelectorAll('#result details:not([open])')];closed.forEach(el=>el.open=true);draw()};window.onafterprint=()=>{printing=false;closed.forEach(el=>el.open=false);draw()};window.onresize=draw;fill(sample,'示例 · test2.txt');
+</script></html>
